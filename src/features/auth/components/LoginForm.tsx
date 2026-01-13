@@ -42,8 +42,8 @@ export function LoginForm() {
         description: '로그인되었습니다',
       });
 
-      // 로그인 성공 후 대시보드로 직접 이동
-      router.push('/dashboard');
+      // 전체 페이지 리로드로 Supabase 세션 완전 초기화
+      window.location.href = '/dashboard';
     } catch (error) {
       const message =
         error instanceof Error ? error.message : '로그인에 실패했습니다';

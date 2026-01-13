@@ -14,7 +14,6 @@ export async function signUp(input: SignUpInput): Promise<{ user: AuthUser }> {
       data: {
         role: input.role,
       },
-      emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/auth/callback`,
     },
   });
 

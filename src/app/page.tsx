@@ -6,7 +6,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 
 export default function Home() {
   const router = useRouter();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
@@ -14,14 +14,15 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (isClient) {
+    // 클라이언트 사이드에서만 실행하고, 로딩이 끝난 후에만 리다이렉트
+    if (isClient && !isLoading) {
       if (isAuthenticated && user) {
         router.push('/dashboard');
       } else if (!isAuthenticated) {
         router.push('/auth/login');
       }
     }
-  }, [isClient, isAuthenticated, user, router]);
+  }, [isClient, isAuthenticated, user, isLoading, router]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50">

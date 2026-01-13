@@ -42,7 +42,8 @@ export function LoginForm() {
         description: '로그인되었습니다',
       });
 
-      router.push('/');
+      // 로그인 성공 후 대시보드로 직접 이동
+      router.push('/dashboard');
     } catch (error) {
       const message =
         error instanceof Error ? error.message : '로그인에 실패했습니다';

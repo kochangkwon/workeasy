@@ -1,0 +1,112 @@
+'use client';
+
+import { createClient } from '@/lib/supabase';
+import type { AuthUser } from './types';
+import type { SignUpInput, SignInInput, ForgotPasswordInput } from './schema';
+
+export async function signUp(input: SignUpInput): Promise<{ user: AuthUser }> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (!data.user) {
+    throw new Error('회원가입에 실패했습니다');
+  }
+
+  return {
+    user: {
+      id: data.user.id,
+      email: data.user.email || '',
+      user_metadata: data.user.user_metadata,
+    },
+  };
+}
+
+export async function signIn(input: SignInInput): Promise<{ user: AuthUser }> {
+  const supabase = createClient();
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: input.email,
+    password: input.password,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  if (!data.user) {
+    throw new Error('로그인에 실패했습니다');
+  }
+
+  return {
+    user: {
+      id: data.user.id,
+      email: data.user.email || '',
+      user_metadata: data.user.user_metadata,
+    },
+  };
+}
+
+export async function signOut(): Promise<void> {
+  const supabase = createClient();
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
+
+export async function getCurrentUser(): Promise<AuthUser | null> {
+  const supabase = createClient();
+
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    email: user.email || '',
+    user_metadata: user.user_metadata,
+  };
+}
+
+export async function resetPassword(
+  input: ForgotPasswordInput
+): Promise<{ success: boolean }> {
+  const supabase = createClient();
+
+  const { error } = await supabase.auth.resetPasswordForEmail(input.email, {
+    redirectTo: `${window.location.origin}/auth/reset-password`,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return { success: true };
+}
+
+export async function updatePassword(newPassword: string): Promise<void> {
+  const supabase = createClient();
+
+  const { error } = await supabase.auth.updateUser({
+    password: newPassword,
+  });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}

@@ -42,10 +42,11 @@ export function SignUpForm() {
       setUser(result.user);
 
       toast({
-        description: '회원가입되었습니다. 로그인해주세요.',
+        description: '회원가입 완료되었습니다!',
       });
 
-      router.push('/auth/login');
+      // 회원가입 후 홈으로 리다이렉트
+      router.push('/');
     } catch (error) {
       const message =
         error instanceof Error ? error.message : '회원가입에 실패했습니다';

@@ -8,7 +8,7 @@ export default function SignUpPage() {
       <div>
         <h2 className="text-2xl font-bold">계정 만들기</h2>
         <p className="mt-1 text-sm text-gray-600">
-          새 계정을 만들어 시작하세요
+          이메일 인증 없이 바로 시작할 수 있습니다
         </p>
       </div>
       <SignUpForm />

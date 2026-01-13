@@ -10,6 +10,9 @@ export async function signUp(input: SignUpInput): Promise<{ user: AuthUser }> {
   const { data, error } = await supabase.auth.signUp({
     email: input.email,
     password: input.password,
+    options: {
+      emailRedirectTo: `${typeof window !== 'undefined' ? window.location.origin : ''}/auth/callback`,
+    },
   });
 
   if (error) {
@@ -18,6 +21,17 @@ export async function signUp(input: SignUpInput): Promise<{ user: AuthUser }> {
 
   if (!data.user) {
     throw new Error('회원가입에 실패했습니다');
+  }
+
+  // 회원가입 후 자동으로 로그인 시도
+  try {
+    await signIn({
+      email: input.email,
+      password: input.password,
+    });
+  } catch (signInError) {
+    // 자동 로그인 실패해도 회원가입은 성공 (사용자가 직접 로그인하면 됨)
+    console.log('Auto login after signup failed, user can login manually');
   }
 
   return {

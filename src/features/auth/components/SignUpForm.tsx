@@ -17,7 +17,7 @@ import { Eye, EyeOff, CheckCircle2 } from 'lucide-react';
 export function SignUpForm() {
   const router = useRouter();
   const { toast } = useToast();
-  const { setUser, setLoading, setError } = useAuth();
+  const { setLoading, setError } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -43,16 +43,14 @@ export function SignUpForm() {
       setLoading(true);
       setError(null);
 
-      const result = await signUp(data);
-
-      setUser(result.user);
+      await signUp(data);
 
       toast({
-        description: '회원가입 완료되었습니다!',
+        description: '회원가입 완료되었습니다! 로그인 페이지로 이동합니다.',
       });
 
-      // 회원가입 후 홈으로 리다이렉트
-      router.push('/');
+      // 회원가입 후 로그인 페이지로 리다이렉트
+      router.push('/auth/login');
     } catch (error) {
       const message =
         error instanceof Error ? error.message : '회원가입에 실패했습니다';

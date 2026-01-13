@@ -44,17 +44,6 @@ export async function signUp(input: SignUpInput): Promise<{ user: AuthUser }> {
     // 프로필 생성 실패해도 회원가입은 진행 (로그에만 기록)
   }
 
-  // 회원가입 후 자동으로 로그인 시도
-  try {
-    await signIn({
-      email: input.email,
-      password: input.password,
-    });
-  } catch (signInError) {
-    // 자동 로그인 실패해도 회원가입은 성공 (사용자가 직접 로그인하면 됨)
-    console.log('Auto login after signup failed, user can login manually');
-  }
-
   return {
     user: {
       id: data.user.id,

@@ -26,6 +26,25 @@ export async function signUp(input: SignUpInput): Promise<{ user: AuthUser }> {
     throw new Error('회원가입에 실패했습니다');
   }
 
+  // user_profiles 테이블에 프로필 데이터 저장
+  try {
+    const { error: profileError } = await supabase
+      .from('user_profiles')
+      .insert({
+        id: data.user.id,
+        email: input.email,
+        role: input.role,
+      });
+
+    if (profileError) {
+      console.error('Failed to create user profile:', profileError);
+      throw new Error('사용자 프로필 생성에 실패했습니다');
+    }
+  } catch (profileError) {
+    console.error('Error creating user profile:', profileError);
+    // 프로필 생성 실패해도 회원가입은 진행 (로그에만 기록)
+  }
+
   // 회원가입 후 자동으로 로그인 시도
   try {
     await signIn({

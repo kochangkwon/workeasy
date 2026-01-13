@@ -12,20 +12,29 @@ import { useAuth } from '../hooks/useAuth';
 import { signUp } from '../api';
 import { SignUpSchema, type SignUpInput } from '../schema';
 import Link from 'next/link';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function SignUpForm() {
   const router = useRouter();
   const { toast } = useToast();
   const { setUser, setLoading, setError } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
+    watch,
   } = useForm<SignUpInput>({
     resolver: zodResolver(SignUpSchema),
+    defaultValues: {
+      role: 'employee',
+    },
   });
+
+  const selectedRole = watch('role');
 
   const onSubmit = async (data: SignUpInput) => {
     try {
@@ -33,11 +42,7 @@ export function SignUpForm() {
       setLoading(true);
       setError(null);
 
-      const result = await signUp({
-        email: data.email,
-        password: data.password,
-        confirmPassword: data.confirmPassword,
-      });
+      const result = await signUp(data);
 
       setUser(result.user);
 
@@ -78,14 +83,68 @@ export function SignUpForm() {
       </div>
 
       <div className="space-y-2">
+        <Label>역할 선택</Label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+            style={{
+              borderColor: selectedRole === 'manager' ? '#3b82f6' : '#e5e7eb',
+              backgroundColor: selectedRole === 'manager' ? '#eff6ff' : 'transparent',
+            }}
+          >
+            <input
+              type="radio"
+              value="manager"
+              {...register('role')}
+              disabled={isSubmitting}
+              className="cursor-pointer"
+            />
+            <span className="text-sm font-medium">매니저</span>
+          </label>
+          <label className="flex items-center gap-2 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+            style={{
+              borderColor: selectedRole === 'employee' ? '#3b82f6' : '#e5e7eb',
+              backgroundColor: selectedRole === 'employee' ? '#eff6ff' : 'transparent',
+            }}
+          >
+            <input
+              type="radio"
+              value="employee"
+              {...register('role')}
+              disabled={isSubmitting}
+              className="cursor-pointer"
+            />
+            <span className="text-sm font-medium">알바생</span>
+          </label>
+        </div>
+        {errors.role && (
+          <p className="text-sm text-red-500">{errors.role.message}</p>
+        )}
+      </div>
+
+      <div className="space-y-2">
         <Label htmlFor="password">비밀번호</Label>
-        <Input
-          id="password"
-          type="password"
-          placeholder="••••••••"
-          disabled={isSubmitting}
-          {...register('password')}
-        />
+        <div className="relative">
+          <Input
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            disabled={isSubmitting}
+            {...register('password')}
+            className="pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            disabled={isSubmitting}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {showPassword ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
+          </button>
+        </div>
         {errors.password && (
           <p className="text-sm text-red-500">{errors.password.message}</p>
         )}
@@ -93,13 +152,28 @@ export function SignUpForm() {
 
       <div className="space-y-2">
         <Label htmlFor="confirmPassword">비밀번호 확인</Label>
-        <Input
-          id="confirmPassword"
-          type="password"
-          placeholder="••••••••"
-          disabled={isSubmitting}
-          {...register('confirmPassword')}
-        />
+        <div className="relative">
+          <Input
+            id="confirmPassword"
+            type={showConfirmPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            disabled={isSubmitting}
+            {...register('confirmPassword')}
+            className="pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+            disabled={isSubmitting}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {showConfirmPassword ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
+          </button>
+        </div>
         {errors.confirmPassword && (
           <p className="text-sm text-red-500">
             {errors.confirmPassword.message}

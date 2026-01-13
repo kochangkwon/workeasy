@@ -12,12 +12,14 @@ import { useAuth } from '../hooks/useAuth';
 import { signIn } from '../api';
 import { SignInSchema, type SignInInput } from '../schema';
 import Link from 'next/link';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function LoginForm() {
   const router = useRouter();
   const { toast } = useToast();
   const { setUser, setLoading, setError } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -73,13 +75,28 @@ export function LoginForm() {
 
       <div className="space-y-2">
         <Label htmlFor="password">비밀번호</Label>
-        <Input
-          id="password"
-          type="password"
-          placeholder="••••••••"
-          disabled={isSubmitting}
-          {...register('password')}
-        />
+        <div className="relative">
+          <Input
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            placeholder="••••••••"
+            disabled={isSubmitting}
+            {...register('password')}
+            className="pr-10"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            disabled={isSubmitting}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {showPassword ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
+          </button>
+        </div>
         {errors.password && (
           <p className="text-sm text-red-500">{errors.password.message}</p>
         )}

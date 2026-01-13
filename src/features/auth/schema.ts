@@ -8,6 +8,9 @@ export const SignUpSchema = z
       .min(6, '비밀번호는 최소 6자 이상이어야 합니다')
       .max(72, '비밀번호는 72자 이하여야 합니다'),
     confirmPassword: z.string(),
+    role: z.enum(['manager', 'employee'], {
+      errorMap: () => ({ message: '역할을 선택해주세요' }),
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: '비밀번호가 일치하지 않습니다',

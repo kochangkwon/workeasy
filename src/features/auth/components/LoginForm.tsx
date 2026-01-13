@@ -58,23 +58,42 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-4">
+    <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6">
+      {/* 페이지 제목 */}
       <div className="space-y-2">
-        <Label htmlFor="email">이메일</Label>
+        <h2 className="text-2xl font-bold text-gray-900">로그인</h2>
+        <p className="text-gray-600 text-sm">
+          계정에 로그인하여 시작하세요
+        </p>
+      </div>
+
+      {/* 이메일 입력 */}
+      <div className="space-y-3">
+        <Label htmlFor="email" className="text-gray-700 font-medium">
+          이메일
+        </Label>
         <Input
           id="email"
           type="email"
           placeholder="example@example.com"
           disabled={isSubmitting}
           {...register('email')}
+          className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none bg-gray-50 hover:bg-white disabled:opacity-50"
         />
         {errors.email && (
-          <p className="text-sm text-red-500">{errors.email.message}</p>
+          <p className="text-sm text-red-500 font-medium">
+            {errors.email.message}
+          </p>
         )}
       </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="password">비밀번호</Label>
+      {/* 비밀번호 입력 */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <Label htmlFor="password" className="text-gray-700 font-medium">
+            비밀번호
+          </Label>
+        </div>
         <div className="relative">
           <Input
             id="password"
@@ -82,40 +101,63 @@ export function LoginForm() {
             placeholder="••••••••"
             disabled={isSubmitting}
             {...register('password')}
-            className="pr-10"
+            className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all outline-none bg-gray-50 hover:bg-white disabled:opacity-50"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             disabled={isSubmitting}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {showPassword ? (
-              <EyeOff className="w-4 h-4" />
+              <EyeOff className="w-5 h-5" />
             ) : (
-              <Eye className="w-4 h-4" />
+              <Eye className="w-5 h-5" />
             )}
           </button>
         </div>
         {errors.password && (
-          <p className="text-sm text-red-500">{errors.password.message}</p>
+          <p className="text-sm text-red-500 font-medium">
+            {errors.password.message}
+          </p>
         )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
-        {isSubmitting ? '로그인 중...' : '로그인'}
+      {/* 로그인 버튼 */}
+      <Button
+        type="submit"
+        disabled={isSubmitting}
+        className="w-full py-3 mt-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {isSubmitting ? (
+          <span className="flex items-center gap-2">
+            <span className="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+            로그인 중...
+          </span>
+        ) : (
+          '로그인'
+        )}
       </Button>
 
-      <div className="flex items-center justify-between text-sm">
-        <Link href="/auth/signup" className="text-blue-600 hover:underline">
-          계정이 없으신가요?
-        </Link>
+      {/* 링크 섹션 */}
+      <div className="space-y-3 pt-2">
         <Link
           href="/auth/forgot-password"
-          className="text-blue-600 hover:underline"
+          className="flex justify-center text-blue-600 hover:text-blue-700 font-medium text-sm transition-colors"
         >
           비밀번호를 잊으셨나요?
         </Link>
+        <div className="text-center">
+          <p className="text-gray-600 text-sm">
+            계정이 없으신가요?{' '}
+            <Link
+              href="/auth/signup"
+              className="text-blue-600 hover:text-blue-700 font-semibold transition-colors"
+            >
+              회원가입
+            </Link>
+          </p>
+        </div>
       </div>
     </form>
   );

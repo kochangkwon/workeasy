@@ -1,10 +1,13 @@
 import {
   startOfWeek,
   endOfWeek,
+  startOfMonth,
+  endOfMonth,
   format,
   parse,
   differenceInMinutes,
   parseISO,
+  addMonths,
 } from 'date-fns';
 import { ko } from 'date-fns/locale';
 import type { Schedule } from '../types';
@@ -60,6 +63,30 @@ export function getWeekDateRange(date: Date) {
     end: format(end, 'yyyy-MM-dd'),
     startDate: start,
     endDate: end,
+  };
+}
+
+/**
+ * Get the start and end dates of the month containing the given date
+ * @param date Date to get month for
+ * @returns Object with month start and end dates
+ */
+export function getMonthDateRange(date: Date) {
+  const monthStart = startOfMonth(date);
+  const monthEnd = endOfMonth(date);
+  
+  // Get the first day of the calendar view (start of week containing month start)
+  const calendarStart = startOfWeek(monthStart, { weekStartsOn: 1 }); // Monday
+  // Get the last day of the calendar view (end of week containing month end)
+  const calendarEnd = endOfWeek(monthEnd, { weekStartsOn: 1 }); // Sunday
+
+  return {
+    start: format(calendarStart, 'yyyy-MM-dd'),
+    end: format(calendarEnd, 'yyyy-MM-dd'),
+    startDate: calendarStart,
+    endDate: calendarEnd,
+    monthStart: format(monthStart, 'yyyy-MM-dd'),
+    monthEnd: format(monthEnd, 'yyyy-MM-dd'),
   };
 }
 

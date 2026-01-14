@@ -1,7 +1,7 @@
 'use client';
 
-import { LoginForm } from '@/features/auth/components/LoginForm';
+import { LoginOnboarding } from '@/features/auth/components/LoginOnboarding';
 
 export default function LoginPage() {
-  return <LoginForm />;
+  return <LoginOnboarding />;
 }

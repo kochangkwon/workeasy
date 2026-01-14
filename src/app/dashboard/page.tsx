@@ -16,10 +16,19 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    if (isClient && !isLoading && !user) {
-      router.push('/auth/login');
+    // 클라이언트 사이드에서만 실행하고, 로딩이 완전히 끝난 후에만 리다이렉트 체크
+    if (isClient && !isLoading) {
+      // 약간의 딜레이를 주어 AuthProvider의 초기화가 완료되도록 보장
+      const timer = setTimeout(() => {
+        // 에러가 있는 경우(예: 프로필 조회 실패)는 로그인으로 튕기지 말고 에러 화면을 보여줍니다.
+        if (!user && !error) {
+          router.push('/auth/login');
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
     }
-  }, [isClient, isLoading, user, router]);
+  }, [isClient, isLoading, user, error, router]);
 
   if (!isClient || isLoading) {
     return (

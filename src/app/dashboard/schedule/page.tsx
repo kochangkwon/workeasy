@@ -19,7 +19,7 @@ import {
   useDeleteSchedule,
   useMyEmployees,
 } from '@/features/schedule/hooks';
-import { getWeekDateRange } from '@/features/schedule/lib/utils';
+import { getMonthDateRange } from '@/features/schedule/lib/utils';
 import type { Schedule } from '@/features/schedule/types';
 import type { ScheduleFormInput } from '@/features/schedule/schema';
 
@@ -44,14 +44,14 @@ export default function SchedulePage() {
   const isManager = user?.role === 'manager';
 
   // Fetch data
-  const weekRange = getWeekDateRange(new Date());
+  const monthRange = getMonthDateRange(new Date());
   const {
     data: schedules = [],
     isLoading: schedulesLoading,
     refetch: refetchSchedules,
   } = useSchedules({
-    startDate: weekRange.start,
-    endDate: weekRange.end,
+    startDate: monthRange.start,
+    endDate: monthRange.end,
     ...(isManager ? {} : { employeeId: user?.id }),
   });
 

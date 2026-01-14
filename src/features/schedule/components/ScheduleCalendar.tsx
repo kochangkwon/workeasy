@@ -1,13 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { addWeeks, startOfWeek, format, parseISO, isSameDay } from 'date-fns';
+import { addMonths, format, parseISO, isSameDay, isSameMonth } from 'date-fns';
 import { ko } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ScheduleCard } from './ScheduleCard';
-import { getWeekDateRange } from '../lib/utils';
+import { getMonthDateRange } from '../lib/utils';
 import type { ScheduleWithEmployee, Schedule } from '../types';
 
 interface ScheduleCalendarProps {
@@ -31,14 +31,20 @@ export function ScheduleCalendar({
   onEditClick,
   onDeleteClick,
 }: ScheduleCalendarProps) {
-  const [currentWeek, setCurrentWeek] = useState(new Date());
+  const [currentMonth, setCurrentMonth] = useState(new Date());
 
-  const weekRange = getWeekDateRange(currentWeek);
-  const weekStart = parseISO(weekRange.start);
+  const monthRange = getMonthDateRange(currentMonth);
+  const calendarStart = parseISO(monthRange.start);
+  const calendarEnd = parseISO(monthRange.end);
+  const monthStart = parseISO(monthRange.monthStart);
+  const monthEnd = parseISO(monthRange.monthEnd);
+
+  // Calculate total days in calendar view
+  const totalDays = Math.ceil((calendarEnd.getTime() - calendarStart.getTime()) / (1000 * 60 * 60 * 24)) + 1;
 
   // Get schedules for each day
   const getDaySchedules = (dayIndex: number) => {
-    const day = new Date(weekStart);
+    const day = new Date(calendarStart);
     day.setDate(day.getDate() + dayIndex);
     const dateStr = format(day, 'yyyy-MM-dd');
 
@@ -66,23 +72,20 @@ export function ScheduleCalendar({
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setCurrentWeek(addWeeks(currentWeek, -1))}
+          onClick={() => setCurrentMonth(addMonths(currentMonth, -1))}
           className="text-gray-600 hover:text-gray-900"
         >
           <ChevronLeft className="w-5 h-5" />
         </Button>
 
         <h3 className="text-lg font-bold text-gray-900">
-          {format(weekStart, 'yyyy년 M월 d일', { locale: ko })} -{' '}
-          {format(new Date(weekStart.getTime() + 6 * 24 * 60 * 60 * 1000), 'M월 d일', {
-            locale: ko,
-          })}
+          {format(currentMonth, 'yyyy년 M월', { locale: ko })}
         </h3>
 
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => setCurrentWeek(addWeeks(currentWeek, 1))}
+          onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
           className="text-gray-600 hover:text-gray-900"
         >
           <ChevronRight className="w-5 h-5" />
@@ -92,49 +95,59 @@ export function ScheduleCalendar({
       {/* Calendar grid */}
       <div className="grid grid-cols-7 gap-2">
         {/* Day headers */}
-        {WEEK_DAYS.map((day, idx) => {
-          const date = new Date(weekStart);
-          date.setDate(date.getDate() + idx);
-          const isToday = isSameDay(date, new Date());
+        {WEEK_DAYS.map((day) => (
+          <div key={day} className="text-center p-2 rounded-lg font-semibold bg-gray-50 text-gray-700">
+            <p>{day}</p>
+          </div>
+        ))}
 
-          return (
-            <div key={day} className={`text-center p-2 rounded-lg font-semibold ${isToday ? 'bg-blue-100 text-blue-600' : 'bg-gray-50 text-gray-700'}`}>
-              <p>{day}</p>
-              <p className="text-sm">{format(date, 'd')}</p>
-            </div>
-          );
-        })}
-
-        {/* Day cells */}
-        {Array.from({ length: 7 }).map((_, dayIndex) => {
-          const date = new Date(weekStart);
+        {/* Day cells - 전체 한 달 분량 */}
+        {Array.from({ length: totalDays }).map((_, dayIndex) => {
+          const date = new Date(calendarStart);
           date.setDate(date.getDate() + dayIndex);
+          const dateStr = format(date, 'yyyy-MM-dd');
           const daySchedules = getDaySchedules(dayIndex);
+          const isToday = isSameDay(date, new Date());
+          const isCurrentMonth = isSameMonth(date, currentMonth);
+          const dayOfWeek = date.getDay() === 0 ? 6 : date.getDay() - 1; // 월요일=0, 일요일=6
 
           return (
             <div
               key={dayIndex}
-              className="min-h-24 bg-gray-50 rounded-lg p-2 border border-gray-200 hover:bg-gray-100 transition-colors cursor-pointer"
+              className={`min-h-24 rounded-lg p-2 border transition-colors cursor-pointer ${
+                isToday
+                  ? 'bg-blue-50 border-blue-300 hover:bg-blue-100'
+                  : isCurrentMonth
+                  ? 'bg-white border-gray-200 hover:bg-gray-50'
+                  : 'bg-gray-50 border-gray-100 text-gray-400 hover:bg-gray-100'
+              }`}
               onClick={() => onDateClick?.(date)}
             >
-              <div className="space-y-1">
-                {daySchedules.length === 0 ? (
-                  <p className="text-xs text-gray-400 p-1">-</p>
-                ) : (
-                  daySchedules.map((schedule) => (
-                    <div
-                      key={schedule.id}
-                      className="bg-blue-100 text-blue-700 text-xs p-1 rounded truncate hover:bg-blue-200 transition-colors"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onScheduleClick?.(schedule as Schedule);
-                      }}
-                    >
-                      <p className="font-semibold truncate">{schedule.startTime}</p>
-                      <p className="truncate">{schedule.employee?.name || '직원'}</p>
-                    </div>
-                  ))
-                )}
+              <div className="flex flex-col h-full">
+                <div className={`text-xs font-semibold mb-1 ${isToday ? 'text-blue-600' : isCurrentMonth ? 'text-gray-900' : 'text-gray-400'}`}>
+                  {format(date, 'd')}
+                </div>
+                <div className="flex-1 space-y-1 overflow-y-auto">
+                  {daySchedules.length === 0 ? (
+                    <div className="text-xs text-transparent">-</div>
+                  ) : (
+                    daySchedules.map((schedule) => (
+                      <div
+                        key={schedule.id}
+                        className="bg-blue-100 text-blue-700 text-xs p-1 rounded truncate hover:bg-blue-200 transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onScheduleClick?.(schedule as Schedule);
+                        }}
+                      >
+                        <p className="font-semibold truncate">{schedule.startTime}</p>
+                        {isManager && schedule.employee?.name && (
+                          <p className="truncate text-[10px]">{schedule.employee.name}</p>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -144,7 +157,7 @@ export function ScheduleCalendar({
       {/* Schedules list below calendar */}
       {schedules.length > 0 && (
         <div className="mt-8 pt-8 border-t border-gray-200">
-          <h4 className="font-bold text-gray-900 mb-4">이번 주 일정</h4>
+          <h4 className="font-bold text-gray-900 mb-4">이번 달 일정</h4>
           <div className="space-y-3">
             {schedules
               .sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime))

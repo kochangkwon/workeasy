@@ -11,15 +11,44 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '../hooks/useAuth';
 import { signIn } from '../api';
 import { SignInSchema, type SignInInput } from '../schema';
+import { createClient } from '@/lib/supabase';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 
-export function LoginForm() {
+type LoginRole = 'manager' | 'employee';
+
+type LoginFormProps = {
+  role?: LoginRole;
+};
+
+function getLoginCopy(role?: LoginRole) {
+  if (role === 'manager') {
+    return {
+      title: '매니저로 로그인',
+      subtitle: '스케줄을 관리하고 팀과 빠르게 소통하세요',
+    } as const;
+  }
+
+  if (role === 'employee') {
+    return {
+      title: '알바생으로 로그인',
+      subtitle: '스케줄을 확인하고 공지/요청을 쉽게 남기세요',
+    } as const;
+  }
+
+  return {
+    title: '로그인',
+    subtitle: '계정에 로그인하여 시작하세요',
+  } as const;
+}
+
+export function LoginForm({ role }: LoginFormProps) {
   const router = useRouter();
   const { toast } = useToast();
   const { setUser, setLoading, setError } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const copy = getLoginCopy(role);
 
   const {
     register,
@@ -37,6 +66,16 @@ export function LoginForm() {
 
       const result = await signIn(data);
       setUser(result.user);
+
+      // Supabase 세션이 확실히 설정되었는지 확인
+      const supabase = createClient();
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+
+      if (!session) {
+        throw new Error('세션 설정에 실패했습니다');
+      }
 
       toast({
         description: '로그인되었습니다',
@@ -62,10 +101,8 @@ export function LoginForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="w-full space-y-6">
       {/* 페이지 제목 */}
       <div className="space-y-2">
-        <h2 className="text-2xl font-bold text-gray-900">로그인</h2>
-        <p className="text-gray-600 text-sm">
-          계정에 로그인하여 시작하세요
-        </p>
+        <h2 className="text-2xl font-bold text-gray-900">{copy.title}</h2>
+        <p className="text-gray-600 text-sm">{copy.subtitle}</p>
       </div>
 
       {/* 이메일 입력 */}
@@ -108,6 +145,7 @@ export function LoginForm() {
             type="button"
             onClick={() => setShowPassword(!showPassword)}
             disabled={isSubmitting}
+            aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 표시'}
             className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {showPassword ? (
